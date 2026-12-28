@@ -40,9 +40,10 @@ function aprender() {
 function leccion(i) {
   const l = C.lecciones[i], resp = [];
   V.innerHTML = `<section class="banda sol lectura"><a href="#aprender">Todas las lecciones</a><h1 style="margin-top:12px">${l.t}</h1><p>Lección ${i + 1} de ${C.lecciones.length}, ${l.min} minutos</p></section>
-  <article class="banda lectura texto">${l.p.map(p => `<p style="margin-inline:auto">${p}</p>`).join('')}<div class="ej"><h3 style="margin-bottom:6px">Ejemplo</h3><p>${l.ej}</p></div>
+  <article class="banda lectura texto"><button id="oir" style="margin-bottom:20px">Escuchar la lección</button>${l.p.map(p => `<p style="margin-inline:auto">${p}</p>`).join('')}<div class="ej"><h3 style="margin-bottom:6px">Ejemplo</h3><p>${l.ej}</p></div>
   <h2>Comprueba lo que aprendiste</h2>${l.q.map(([t, ops], q) => `<fieldset><legend>${t}</legend>${ops.map((o, k) => `<button class="op" data-q="${q}" data-k="${k}">${o}</button>`).join('')}<p id="exp${q}" role="status"></p></fieldset>`).join('')}
   <div id="fin" role="status"></div></article>`;
+  $('oir').onclick = e => sonando === e.target ? callar() : hablar([...l.p, l.ej], e.target);
   V.querySelectorAll('.op').forEach(b => b.onclick = () => {
     const q = +b.dataset.q, k = +b.dataset.k, [, , bien, exp] = l.q[q];
     resp[q] = k === bien;
@@ -339,6 +340,27 @@ function retos() {
   nuevo();
 }
 
+/* ---------- Voz de Jota ---------- */
+const sonido = new Audio(); let turno = 0, sonando = null;
+function callar() { turno++; sonido.pause(); sonido.onended = sonido.onerror = null; try { speechSynthesis.cancel(); } catch {} if (sonando) { sonando.textContent = sonando.dataset.t; sonando = null; } }
+function hablar(textos, boton) {   // se llama siempre desde un toque: el iPhone lo exige
+  callar(); const mio = turno; let k = 0;
+  if (boton) { sonando = boton; boton.dataset.t ||= boton.textContent; boton.textContent = 'Detener'; }
+  const sigue = () => {
+    if (mio !== turno) return;
+    if (k >= textos.length) return callar();
+    const t = textos[k++]; let ya = false;
+    const respaldo = () => {   // sin grabación: voz del propio teléfono
+      if (ya || mio !== turno) return; ya = true;
+      try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-MX'; u.onend = u.onerror = sigue; speechSynthesis.speak(u); } catch { callar(); }
+    };
+    sonido.onended = sigue; sonido.onerror = respaldo;
+    sonido.src = 'voz/' + JOTA.idVoz(t) + '.mp3';
+    sonido.play().catch(e => { if (e.name === 'NotAllowedError') { if (mio === turno) callar(); } else if (e.name !== 'AbortError') respaldo(); });
+  };
+  sigue();
+}
+
 /* ---------- Jota ---------- */
 const charla = [];   // solo mientras la app está abierta
 const NOMBRES = { mercado: 'Ver el mercado real', glosario: 'Ver el glosario', estafas: 'Revisar señales de estafa', futuros: 'Ir a Futuros', practicar: 'Ir a practicar', aprender: 'Ver las lecciones', clases: 'Ver las clases', 'dar-clase': 'Proponer una clase' };
@@ -346,18 +368,20 @@ const IDEAS = ['¿Qué es una acción?', '¿Cuánto dinero necesito?', '¿Qué e
 function jota() {
   V.innerHTML = `<section class="banda sol"><div class="fila" style="flex-wrap:nowrap;gap:18px">${CARA}<div><h1>Soy Jota</h1><p>Pregúntame lo que no entiendas. Respondo con lo que enseña la escuela y no digo qué comprar.</p></div></div></section>
   <section class="banda lectura"><div id="chat" role="log" aria-live="polite"></div><div class="fila" id="ideas"></div>
-  <form id="fj" style="margin-top:18px"><label>Tu pregunta<input id="duda" maxlength="200" autocomplete="off" enterkeyhint="send"></label><div><button class="lleno">Preguntar</button></div></form></section>`;
+  <form id="fj" style="margin-top:18px"><label>Tu pregunta<input id="duda" maxlength="200" autocomplete="off" enterkeyhint="send"></label><div><button class="lleno">Preguntar</button></div><label class="check"><input type="checkbox" id="auto" ${E.voz ? 'checked' : ''}><span>Que Jota responda en voz alta</span></label></form></section>`;
+  $('auto').onchange = e => { E.voz = e.target.checked; guardar(); if (!E.voz) callar(); };
   const pinta = () => {
     $('chat').replaceChildren(...charla.map(m => {
       const d = document.createElement('div'); d.className = m.yo ? 'yo' : 'el'; const p = document.createElement('p'); p.textContent = m.t; d.append(p);
       if (m.ir) { const a = document.createElement('a'), n = /^leccion-(\d+)$/.exec(m.ir); a.href = '#' + m.ir; a.textContent = n ? 'Lección: ' + C.lecciones[n[1] - 1].t : NOMBRES[m.ir]; d.append(a); }
+      if (!m.yo) { const b = document.createElement('button'); b.type = 'button'; b.className = 'oir'; b.textContent = 'Escuchar'; b.onclick = () => sonando === b ? callar() : hablar([m.t], b); d.append(b); }
       return d;
     }));
     const libres = IDEAS.filter(i => !charla.some(m => m.t === i)).slice(0, charla.length ? 2 : 4);
     $('ideas').innerHTML = libres.map(i => `<button type="button">${i}</button>`).join('');
     $('ideas').querySelectorAll('button').forEach(b => b.onclick = () => pregunta(b.textContent));
   };
-  const pregunta = t => { t = t.trim(); if (!t) return; const r = JOTA.responder(t); charla.push({ yo: 1, t }, { t: r.r, ir: r.ir }); pinta(); const q = [...$('chat').querySelectorAll('.yo')].at(-1); scrollTo(0, q.getBoundingClientRect().top + scrollY - 80); };
+  const pregunta = t => { t = t.trim(); if (!t) return; const r = JOTA.responder(t); callar(); charla.push({ yo: 1, t }, { t: r.r, ir: r.ir }); pinta(); if (E.voz) hablar([r.r], [...$('chat').querySelectorAll('.oir')].at(-1)); const q = [...$('chat').querySelectorAll('.yo')].at(-1); scrollTo(0, q.getBoundingClientRect().top + scrollY - 80); };
   $('fj').onsubmit = e => { e.preventDefault(); pregunta($('duda').value); $('duda').value = ''; };
   pinta();
 }
@@ -398,6 +422,7 @@ const vistas = { retos, jota, futuros, aprender, jugar, practicar, clases, mas, 
 const madre = { retos: 'jugar', futuros: 'mas', mercado: 'mas', glosario: 'mas', estafas: 'mas', 'juego-precio': 'jugar', 'juego-estafa': 'jugar', 'dar-clase': 'clases' };
 const ruta = () => location.hash.slice(1) || 'aprender';
 function ir(foco) {
+  callar();
   const r = ruta(), l = /^leccion-(\d+)$/.exec(r), i = l && l[1] - 1, v = C.lecciones[i] ? 'aprender' : vistas[r] ? r : 'aprender';
   if (C.lecciones[i]) leccion(i); else vistas[v]();
   document.querySelectorAll('#nav a').forEach(a => a.hash === '#' + (madre[v] || v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));

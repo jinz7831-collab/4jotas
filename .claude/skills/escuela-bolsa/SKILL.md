@@ -17,6 +17,7 @@ App web estática en `docs/`, sin dependencias ni compilación, para que se abra
 - `contenido.js`: lecciones, glosario, señales, mensajes y símbolos.
 - `logica.js`: reglas del simulador y fechas, sin interfaz.
 - `jota.js`: el asistente. Busca en el contenido y en `PREGUNTAS`; no usa un modelo de lenguaje. No digas que aprende sola ni que sabe todo. Si no sabe, debe decirlo; nunca recomienda comprar.
+- `voz/`: grabaciones de Jota. Si cambias un texto que Jota dice o lee, regenera las voces con `guias/voz.md`.
 - `app.js`: pantallas. `estilo.css`: diseño.
 - `sw.js`: uso sin internet. Si agregas un archivo, súmalo a `BASE` y cambia el número de `CAJA`.
 

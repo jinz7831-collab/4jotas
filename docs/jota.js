@@ -44,6 +44,11 @@ globalThis.JOTA = (() => {
     [/(que|cual|cuales) (accion|acciones|cripto|criptomoneda|etf|empresa|futuro)?s? ?(compro|comprar|vendo|vender|me conviene|me recomiendas|recomiendas)|deberia (comprar|vender|invertir en)|me conviene (comprar|vender)|(va|van) a (subir|bajar)|dame (una )?senal/, 'No te digo qué comprar ni si algo va a subir: nadie lo sabe con seguridad, y yo no conozco tu situación. Sí puedo ayudarte a pensarlo. Antes de comprar algo, responde: ¿qué es y cómo gana dinero?, ¿cuánto cuesta?, ¿cuánto podría caer?, ¿cuándo necesitas ese dinero?', 'leccion-12']
   ];
   ESPECIALES.push([/(precio|cotiza|vale|dolar|noticia|mercado|bolsa).* (hoy|ahora|actual)\b/, 'No veo precios ni noticias de hoy, porque respondo sin internet. En «Mercado real» puedes abrir gráficos actuales, a veces con retraso.', 'mercado']);
+  const FRASES = {};
+  FRASES.VACIO = 'Escribe una pregunta, por ejemplo: ¿qué es un dividendo?';
+  FRASES.HOLA = '¡Hola! Soy Jota. Pregúntame cualquier cosa sobre bolsa o trading, con tus palabras.';
+  FRASES.NADA = '¡De nada! ¿Qué más quieres entender?';
+  FRASES.NOSE = 'Eso todavía no lo sé, y prefiero decírtelo antes que inventar. Prueba con otras palabras o pregúntalo en una clase.';
   const SALUDO = /^(hola|buenas|buenos dias|buenas (tardes|noches)|hey|que tal|como estas)( jota)?$/, GRACIAS = /^(muchas )?gracias( jota)?$/;
   const VACIAS = new Set('que cual cuales es son un una unos unas el la los las de del en y o a al con por para como cuando donde me mi tu te se lo le su sus si no hay ser esta este esto eso mas muy ya qe q significa explica explicame dime quiero saber sobre puedo hacer tiene tengo jota hola cuanto cuanta vale quien alguien pasa funciona hace tener algo'.split(' '));
   const plano = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9%$. ]/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -68,10 +73,10 @@ globalThis.JOTA = (() => {
   }
   function responder(texto) {
     const t = plano(texto);
-    if (!t) return { r: 'Escribe una pregunta, por ejemplo: ¿qué es un dividendo?', ir: '' };
+    if (!t) return { r: FRASES.VACIO, ir: '' };
     for (const [re, r, ir] of ESPECIALES) if (re.test(t)) return { r, ir, especial: true };
-    if (SALUDO.test(t)) return { r: '¡Hola! Soy Jota. Pregúntame cualquier cosa sobre bolsa o trading, con tus palabras.', ir: '' };
-    if (GRACIAS.test(t)) return { r: '¡De nada! ¿Qué más quieres entender?', ir: '' };
+    if (SALUDO.test(t)) return { r: FRASES.HOLA, ir: '' };
+    if (GRACIAS.test(t)) return { r: FRASES.NADA, ir: '' };
     if (!fichas) preparar();
     const q = [...new Set(palabras(texto))].map(w => peso[w] || w.length < 5 ? w : Object.keys(peso).find(v => v.length > 3 && parecida(w, v)) || w);
     const total = q.reduce((s, w) => s + (peso[w] || 4), 0);
@@ -85,7 +90,7 @@ globalThis.JOTA = (() => {
       p = cubre * f.valor + enClave / f.c.size * .35;
       if (!mejor || p > mejor.p) mejor = { p, f };
     }
-    if (!q.length || !mejor || mejor.p < .42) return { r: 'Eso todavía no lo sé, y prefiero decírtelo antes que inventar. Prueba con otras palabras o pregúntalo en una clase.', ir: 'clases', nose: true };
+    if (!q.length || !mejor || mejor.p < .42) return { r: FRASES.NOSE, ir: 'clases', nose: true };
     const { f } = mejor; let r = f.r;
     if (f.l) {   // de una lección, el párrafo que más se acerca
       const nota = p => { const s = new Set(palabras(p)); return q.reduce((n, w) => n + (s.has(w) ? peso[w] : 0), 0); };
@@ -93,5 +98,9 @@ globalThis.JOTA = (() => {
     }
     return { r, ir: f.ir };
   }
-  return { responder, PREGUNTAS };
+  // Voz: cada texto tiene su grabación en docs/voz/, con un nombre calculado a partir del propio texto.
+  // Si cambias un texto, vuelve a generar las voces (guias/voz.md). Mientras tanto suena la voz del teléfono.
+  const idVoz = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+  const textosVoz = () => [...new Set([...Object.values(FRASES), ...ESPECIALES.map(e => e[1]), ...PREGUNTAS.map(p => p[1]), ...CONTENIDO.glosario.map(([t, d]) => `${t}: ${d}`), ...CONTENIDO.lecciones.flatMap(l => [...l.p, l.ej])])];
+  return { responder, PREGUNTAS, idVoz, textosVoz };
 })();

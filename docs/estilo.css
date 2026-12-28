@@ -67,3 +67,4 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border-r
 .pregunta{display:flex;gap:16px;align-items:center;background:var(--panel);border-radius:16px;padding:16px;color:var(--ink);text-decoration:none}
 #chat{display:grid;gap:14px;margin-bottom:18px}#chat div{padding:14px 16px;max-width:88%;overflow-wrap:anywhere}#chat p{margin:0}#chat a{display:inline-block;padding-top:10px}.el{background:var(--panel);border-radius:4px 18px 18px;justify-self:start}.yo{background:var(--sol);color:var(--sobre);border-radius:18px 18px 4px;justify-self:end}
 .sol svg.cara{width:72px;height:84px;margin:0}
+#chat .oir{display:block;min-height:44px;padding:6px 14px;margin-top:12px;font-size:15px}
