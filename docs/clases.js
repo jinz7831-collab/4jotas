@@ -25,6 +25,6 @@ globalThis.AULA = {
   clases: [
     { titulo: 'Primeros pasos: qué es la bolsa', profe: 'Joan', dia: 2, hora: '19:00', minutos: 40, por: 'zoom', enlace: '', leccion: 1 },
     { titulo: 'Leemos un gráfico juntos', profe: 'Jeffy', dia: 4, hora: '19:00', minutos: 40, por: 'zoom', enlace: '', leccion: 11 },
-    { titulo: 'Preguntas libres y juegos', profe: 'Joan y Jeffy', dia: 6, hora: '11:00', minutos: 45, por: 'discord', enlace: '', leccion: null }
+    { titulo: 'Preguntas y debate', profe: 'Joan y Jeffy', dia: 6, hora: '11:00', minutos: 45, por: 'discord', enlace: '', leccion: null }
   ]
 };

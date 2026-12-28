@@ -32,6 +32,10 @@ El avance vive en `localStorage`, clave `bolsa-desde-cero-v1`, y las lecciones s
 - Di el riesgo junto al beneficio, no en letra pequeña.
 - Formato de números: $1.234,56.
 
+## Estilo
+
+Elegancia italiana y editorial: Bodoni para títulos, Figtree para texto, burdeos, blanco y negro, líneas finas, esquinas rectas y arcos de palacio. Tono adulto y culto, sin solemnidad: quien empieza debe sentirse tratado como adulto. Sin mascotas, caras, emojis, colores chillones ni exclamaciones. No muestres lujo, autos ni dinero como promesa: el estatus aquí es saber decidir.
+
 ## Juego
 
 Los puntos premian aprender y detectar riesgos. No premies operar más, ganar más en el simulador ni entrar cada día por miedo a perder una racha: eso entrena los hábitos que arruinan a los principiantes. Un error enseña algo, sin avergonzar.
@@ -55,4 +59,4 @@ No agregues compra o venta con dinero real, cobros, afiliación a brókers ni ma
 
 ## Antes de terminar
 
-Ejecuta `node --test tests/logica.test.js`. Revisa el cambio a 390 px de ancho, y sin internet. La app usa una sola paleta oscura, con velas menta (sube) y coral (baja). Si falta Node o un navegador, di qué quedó sin comprobar.
+Ejecuta `node --test tests/logica.test.js`. Revisa el cambio a 390 px de ancho, y sin internet. Revisa también claro y oscuro. Si falta Node o un navegador, di qué quedó sin comprobar.

@@ -16,25 +16,26 @@ const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } 
 /* ---------- Puntos: premian aprender, nunca operar más ---------- */
 const hechas = () => C.lecciones.filter((_, i) => E.hechas[i]).length;
 const puntos = () => hechas() * 20 + (E.juegos.precio ? 30 : 0) + (E.juegos.estafa || 0) * 5 + (E.juegos.retos || 0) * 2;
-const MEDALLAS = [['Primer paso', 'Completa una lección', () => hechas() > 0], ['Media vuelta', 'Completa seis lecciones', () => hechas() > 5], ['Curso completo', 'Completa todas las lecciones', () => hechas() === C.lecciones.length],
-  ['Mente afilada', 'Acierta 25 retos', () => (E.juegos.retos || 0) >= 25], ['Nadie es adivino', 'Termina el juego del precio', () => !!E.juegos.precio], ['Ojo de águila', 'Acierta los 8 mensajes', () => E.juegos.estafa === C.mensajes.length]];
+const MEDALLAS = [['Primer paso', 'Completa una lección', () => hechas() > 0], ['Mitad del curso', 'Completa seis lecciones', () => hechas() > 5], ['Curso completo', 'Completa todas las lecciones', () => hechas() === C.lecciones.length],
+  ['Precisión', 'Acierta 25 retos', () => (E.juegos.retos || 0) >= 25], ['Sano escepticismo', 'Termina la prueba del precio', () => !!E.juegos.precio], ['Buen criterio', 'Acierta los 8 mensajes', () => E.juegos.estafa === C.mensajes.length]];
 
-const CARA = '<svg class="cara" viewBox="0 0 60 70" aria-hidden="true"><path d="M38 2v12" stroke="#5ff0b2" stroke-width="5" stroke-linecap="round"/><path d="M24 11h28v32c0 16-9 25-23 25-9 0-16-4-20-10l11-10c2 3 4 4 6 4 5 0 6-3 6-9H24z" fill="#5ff0b2"/><circle cx="32" cy="24" r="3.5" fill="#04211f"/><circle cx="44" cy="24" r="3.5" fill="#04211f"/><path d="M32 33q6 5 12 0" fill="none" stroke="#04211f" stroke-width="3" stroke-linecap="round"/></svg>';
+const CARA = '<svg class="cara" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#3d0c18"/><circle cx="50" cy="50" r="43" fill="none" stroke="#e6a9b4" stroke-width=".8"/><path transform="translate(33.59 20)" fill="#fff" d="M32.81 0V0.58H25.12V44.59Q24.41 46.82 23.29 49.47Q22.17 52.12 20.49 54.52Q18.8 56.92 16.34 58.46Q13.88 60 10.43 60Q7.2 60 4.87 58.72Q2.53 57.43 1.26 55.4Q0 53.38 0 51.19Q0 49.41 0.71 48.15Q1.42 46.9 2.58 46.23Q3.74 45.57 5.08 45.57Q6.23 45.57 7.39 46.12Q8.55 46.67 9.34 47.81Q10.12 48.95 10.12 50.69Q10.12 52.33 9.39 53.42Q8.65 54.51 7.49 55.03Q6.32 55.55 4.97 55.52Q3.76 55.5 2.56 54.73Q1.36 53.95 0.98 52.72Q1.36 54.46 2.56 55.97Q3.77 57.47 5.64 58.39Q7.51 59.3 9.86 59.3Q12.69 59.3 14.13 57.47Q15.57 55.64 16.07 52.02Q16.57 48.39 16.57 43.05V0.58H6.57V0Z"/></svg>';
 
 /* ---------- Aprender ---------- */
 function dibujo() {
-  const van = hechas(), n = C.lecciones.length, w = 760 / n, an = w * .64;   // una vela por lección, aunque agregues más
-  return `<svg viewBox="0 0 760 180" role="img" aria-label="Una vela por lección. Llevas ${van} de ${n} completadas.">
-  ${[30, 70, 110, 150].map(y => `<path d="M0 ${y}H760" stroke="#2b7277" stroke-width="1.5"/>`).join('')}
-  ${C.lecciones.map((_, i) => { const sube = i % 2 === 0 || i === n - 1, h = sube ? 26 + i * 7 % 13 : 11, t = 122 - 98 * i / (n - 1) + (sube ? 0 : 14), x = i * w + (w - an) / 2, c = sube ? '#5ff0b2' : '#ff8a73';
-    return `<path d="M${x + an / 2} ${t - 13}V${t}M${x + an / 2} ${t + h}V${t + h + 13}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><rect x="${x}" y="${t}" width="${an}" height="${h}" rx="4" fill="${E.hechas[i] ? c : '#0f555a'}" stroke="${c}" stroke-width="3.5"/>`; }).join('')}</svg>`;
+  // Un palacio con un arco por lección: al completarla, se enciende.
+  const n = C.lecciones.length, van = hechas(), abajo = Math.ceil(n / 2), W = 760;
+  const piso = (desde, cuantos, y, h) => { const w = W / cuantos, a = w * .62, r = a / 2;
+    return Array.from({ length: cuantos }, (_, k) => { const x = k * w + (w - a) / 2, luz = E.hechas[desde + k], f = `M${x} ${y + h}V${y + r}a${r} ${r} 0 0 1 ${a} 0V${y + h}Z`, s = a * .2;
+      return `<path d="${f}" fill="${luz ? '#f3c98b' : '#260710'}"/><path d="M${x} ${y + h}V${y + r}a${r} ${r} 0 0 1 ${r} ${-r}a${r} ${r} 0 0 0 ${s - r} ${r}V${y + h}Z" fill="${luz ? '#ffe6bd' : '#7c3a47'}"/>`; }).join(''); };
+  return `<svg viewBox="0 0 760 292" role="img" aria-label="Un edificio con un arco por lección. Llevas ${van} de ${n} encendidos."><path d="M0 8H760V292H0Z" fill="#d9c6c0"/><path d="M0 0H760V14H0Z" fill="#f1e6e1"/><path d="M0 146H760V154H0Z" fill="#f1e6e1"/><path d="M0 154H760V158H0Z" fill="#b79c98"/><path d="M0 14H760V18H0Z" fill="#b79c98"/>${piso(abajo, n - abajo, 36, 110)}${piso(0, abajo, 176, 116)}</svg>`;
 }
 function aprender() {
   const sig = C.lecciones.findIndex((_, i) => !E.hechas[i]);
-  V.innerHTML = `<section class="banda sol"><div class="marca"><img src="logo.svg" alt=""><span>4 Jotas<small>Escuela gratuita de bolsa y trading</small></span></div><h1>Aprende bolsa y trading, gratis</h1>
-    <p>${C.lecciones.length} lecciones cortas y retos nuevos cada vez que entres. No hace falta tener dinero ni experiencia.${puntos() ? ` Llevas <b>${puntos()} puntos</b>.` : ''}</p>${dibujo()}
+  V.innerHTML = `<section class="banda sol"><div class="marca"><img src="logo.svg" alt=""><span>4 Jotas<small>Escuela libre de bolsa y finanzas</small></span></div><h1>Entiende el dinero. Decide con criterio.</h1>
+    <p>${C.lecciones.length} lecciones breves para entender la bolsa desde cero, gratis y sin promesas.${puntos() ? ` Llevas <b>${puntos()} puntos</b>.` : ''}</p>${dibujo()}
     <p><a class="boton" href="#${sig < 0 ? 'practicar' : 'leccion-' + (sig + 1)}">${sig < 0 ? 'Terminaste. Ve a practicar' : (sig ? 'Seguir' : 'Empezar') + ': ' + C.lecciones[sig].t}</a></p></section>
-  <section class="banda"><a class="pregunta" href="#jota">${CARA}<span><b>¿Tienes una duda? Pregúntale a Jota</b><br>Te lo explica con palabras sencillas</span></a><h2 style="margin-top:28px">Lecciones</h2><ol class="lec">${C.lecciones.map((l, i) =>
+  <section class="banda"><a class="pregunta" href="#jota">${CARA}<span><b>Consulta a Jota</b><br>Una respuesta clara para cada duda</span></a><h2 style="margin-top:28px">Lecciones</h2><ol class="lec">${C.lecciones.map((l, i) =>
     `<li class="${E.hechas[i] ? 'ok' : ''}"><a href="#leccion-${i + 1}"><b>${i + 1}</b><span>${l.t}</span><small>${E.hechas[i] ? 'Hecha' : l.min + ' min'}</small></a></li>`).join('')}</ol></section>`;
 }
 function leccion(i) {
@@ -204,17 +205,17 @@ function estafas() {
 
 /* ---------- Jugar ---------- */
 function jugar() {
-  V.innerHTML = `<section class="banda sol"><h1>Aprende jugando</h1><p>Tienes <b>${puntos()} puntos</b>. Los ganas aprendiendo, no operando más.</p></section>
-  <section class="banda juegos"><a href="#retos"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 30C48 8 12 4 12 30s36 22 48 0 48-26 48 0-36 22-48 0Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Retos sin fin</h2><p>Problemas con números nuevos cada vez. Llevas ${E.juegos.retos || 0} aciertos.</p></a>
-  <a href="#juego-precio"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M6 46 30 28 48 38 74 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="m84 14 22-10M84 14l22 18" stroke="currentColor" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/></svg><h2>¿Sube o baja?</h2><p>Mira el gráfico y adivina el día siguiente. Diez rondas.</p></a>
-  <a href="#juego-estafa"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 6h70a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H30L16 56V44H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M44 14v14M44 36v1" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg><h2>Caza la estafa</h2><p>Ocho mensajes. ¿Cuáles son una trampa?</p></a></section>
-  <section class="banda"><h2>Medallas</h2><ul class="lec">${MEDALLAS.map(([t, d, f]) => `<li class="${f() ? 'ok' : ''}"><a href="${/retos/.test(d) ? '#retos' : /precio|mensajes/.test(d) ? (/precio/.test(d) ? '#juego-precio' : '#juego-estafa') : '#aprender'}"><span>${t}<br><small>${d}</small></span>${f() ? '<small>Ganada</small>' : ''}</a></li>`).join('')}</ul></section>`;
+  V.innerHTML = `<section class="banda sol"><h1>Pon a prueba tu criterio</h1><p>Tienes <b>${puntos()} puntos</b>. Se ganan aprendiendo, no operando más.</p></section>
+  <section class="banda juegos"><a href="#retos"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 30C48 8 12 4 12 30s36 22 48 0 48-26 48 0-36 22-48 0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Problemas de cálculo</h2><p>Cifras nuevas en cada intento. Llevas ${E.juegos.retos || 0} aciertos.</p></a>
+  <a href="#juego-precio"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M6 46 30 28 48 38 74 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="m84 14 22-10M84 14l22 18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 8" stroke-linecap="round"/></svg><h2>¿Sube o baja?</h2><p>Mira el gráfico y adivina el día siguiente. Diez rondas.</p></a>
+  <a href="#juego-estafa"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 6h70a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H30L16 56V44H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M44 14v14M44 36v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h2>¿Legítimo o fraude?</h2><p>Ocho mensajes. ¿Cuáles son una trampa?</p></a></section>
+  <section class="banda"><h2>Distinciones</h2><ul class="lec">${MEDALLAS.map(([t, d, f]) => `<li class="${f() ? 'ok' : ''}"><a href="${/retos/.test(d) ? '#retos' : /precio|mensajes/.test(d) ? (/precio/.test(d) ? '#juego-precio' : '#juego-estafa') : '#aprender'}"><span>${t}<br><small>${d}</small></span>${f() ? '<small>Ganada</small>' : ''}</a></li>`).join('')}</ul></section>`;
 }
 function juegoPrecio() {
   // Los precios son puro azar, sin tendencia: por eso nadie puede adivinarlos de forma constante.
   let ronda = 0, bien = 0, h;
   const paso = () => h.push(h.at(-1) * (1 + (Math.random() - .5) * .08));
-  V.innerHTML = `<section class="banda sol lectura"><a href="#jugar">Todos los juegos</a><h1 style="margin-top:12px">¿Sube o baja?</h1><p id="marca" role="status"></p></section>
+  V.innerHTML = `<section class="banda sol lectura"><a href="#jugar">Todas las pruebas</a><h1 style="margin-top:12px">¿Sube o baja?</h1><p id="marca" role="status"></p></section>
   <section class="banda lectura"><div class="graf" id="gj"></div><p id="dice" class="aviso" role="status"></p><div class="fila" id="bot"></div></section>`;
   const boton = html => { $('bot').innerHTML = html; };
   function nueva() {
@@ -244,7 +245,7 @@ function juegoPrecio() {
 function juegoEstafa() {
   const m = [...C.mensajes]; for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
   let k = 0, bien = 0;
-  V.innerHTML = `<section class="banda sol lectura"><a href="#jugar">Todos los juegos</a><h1 style="margin-top:12px">Caza la estafa</h1><p id="marca" role="status"></p></section>
+  V.innerHTML = `<section class="banda sol lectura"><a href="#jugar">Todas las pruebas</a><h1 style="margin-top:12px">¿Legítimo o fraude?</h1><p id="marca" role="status"></p></section>
   <section class="banda lectura"><div id="msg" role="status"></div><p id="dice" class="aviso" role="status"></p><div class="fila" id="bot"></div></section>`;
   function carta() {
     const [quien, txt, mala, exp] = m[k];
@@ -263,7 +264,7 @@ function juegoEstafa() {
   function fin() {
     E.juegos.estafa = Math.max(E.juegos.estafa || 0, bien); guardar();
     $('marca').textContent = `Terminaste con ${bien} de ${m.length}`;
-    $('msg').innerHTML = `<h2>${bien === m.length ? 'Medalla ganada: Ojo de águila' : 'Cada error aquí es dinero que no pierdes afuera'}</h2>`;
+    $('msg').innerHTML = `<h2>${bien === m.length ? 'Distinción obtenida: Buen criterio' : 'Cada error aquí es dinero que no pierdes afuera'}</h2>`;
     $('dice').textContent = 'Ante la duda: no pagues, no compartas claves y busca a la empresa en la página del regulador.';
     $('bot').innerHTML = '<button class="lleno" id="sig">Jugar otra vez</button><a class="boton" href="#estafas">Revisar una oferta que recibí</a>';
     $('sig').onclick = juegoEstafa;
@@ -321,9 +322,9 @@ function darClase() {
   };
 }
 
-/* ---------- Retos sin fin ---------- */
+/* ---------- Problemas de cálculo ---------- */
 function retos() {
-  V.innerHTML = `<section class="banda sol lectura"><a href="#jugar">Todos los juegos</a><h1 style="margin-top:12px">Retos sin fin</h1><p id="marca" role="status"></p></section><section class="banda lectura" id="r"></section>`;
+  V.innerHTML = `<section class="banda sol lectura"><a href="#jugar">Todas las pruebas</a><h1 style="margin-top:12px">Problemas de cálculo</h1><p id="marca" role="status"></p></section><section class="banda lectura" id="r"></section>`;
   let seguidos = 0;
   const marca = () => { $('marca').textContent = `${E.juegos.retos || 0} aciertos en total${seguidos > 1 ? `, ${seguidos} seguidos` : ''}`; };
   const nuevo = () => {
@@ -366,7 +367,7 @@ const charla = [];   // solo mientras la app está abierta
 const NOMBRES = { mercado: 'Ver el mercado real', glosario: 'Ver el glosario', estafas: 'Revisar señales de estafa', futuros: 'Ir a Futuros', practicar: 'Ir a practicar', aprender: 'Ver las lecciones', clases: 'Ver las clases', 'dar-clase': 'Proponer una clase' };
 const IDEAS = ['¿Qué es una acción?', '¿Cuánto dinero necesito?', '¿Qué es un ETF?', '¿Qué son los futuros?', '¿Cómo elijo un bróker?', '¿Se puede vivir del trading?', '¿Qué es el spread?', '¿Cuánto arriesgo por operación?'];
 function jota() {
-  V.innerHTML = `<section class="banda sol"><div class="fila" style="flex-wrap:nowrap;gap:18px">${CARA}<div><h1>Soy Jota</h1><p>Pregúntame lo que no entiendas. Respondo con lo que enseña la escuela y no digo qué comprar.</p></div></div></section>
+  V.innerHTML = `<section class="banda sol"><div class="fila" style="flex-wrap:nowrap;gap:18px">${CARA}<div><h1>Jota, a tu disposición</h1><p>Pregúntame lo que no entiendas. Respondo con lo que enseña la escuela y no digo qué comprar.</p></div></div></section>
   <section class="banda lectura"><div id="chat" role="log" aria-live="polite"></div><div class="fila" id="ideas"></div>
   <form id="fj" style="margin-top:18px"><label>Tu pregunta<input id="duda" maxlength="200" autocomplete="off" enterkeyhint="send"></label><div><button class="lleno">Preguntar</button></div><label class="check"><input type="checkbox" id="auto" ${E.voz ? 'checked' : ''}><span>Que Jota responda en voz alta</span></label></form></section>`;
   $('auto').onchange = e => { E.voz = e.target.checked; guardar(); if (!E.voz) callar(); };
