@@ -46,7 +46,7 @@ globalThis.JOTA = (() => {
   ESPECIALES.push([/(precio|cotiza|vale|dolar|noticia|mercado|bolsa).* (hoy|ahora|actual)\b/, 'No veo precios ni noticias de hoy, porque respondo sin internet. En «Mercado real» puedes abrir gráficos actuales, a veces con retraso.', 'mercado']);
   const FRASES = {};
   FRASES.VACIO = 'Escribe una pregunta, por ejemplo: ¿qué es un dividendo?';
-  FRASES.HOLA = '¡Hola! Soy Jota. Pregúntame cualquier cosa sobre bolsa o trading, con tus palabras.';
+  FRASES.HOLA = 'A sus órdenes. Soy Jota, el asistente de la escuela.';
   FRASES.NADA = '¡De nada! ¿Qué más quieres entender?';
   FRASES.NOSE = 'Eso todavía no lo sé, y prefiero decírtelo antes que inventar. Prueba con otras palabras o pregúntalo en una clase.';
   const SALUDO = /^(hola|buenas|buenos dias|buenas (tardes|noches)|hey|que tal|como estas)( jota)?$/, GRACIAS = /^(muchas )?gracias( jota)?$/;
@@ -102,5 +102,5 @@ globalThis.JOTA = (() => {
   // Si cambias un texto, vuelve a generar las voces (guias/voz.md). Mientras tanto suena la voz del teléfono.
   const idVoz = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
   const textosVoz = () => [...new Set([...Object.values(FRASES), ...ESPECIALES.map(e => e[1]), ...PREGUNTAS.map(p => p[1]), ...CONTENIDO.glosario.map(([t, d]) => `${t}: ${d}`), ...CONTENIDO.lecciones.flatMap(l => [...l.p, l.ej])])];
-  return { responder, PREGUNTAS, idVoz, textosVoz };
+  return { responder, PREGUNTAS, idVoz, textosVoz, SALUDO: FRASES.HOLA };
 })();

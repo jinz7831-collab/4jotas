@@ -363,7 +363,7 @@ function hablar(textos, boton) {   // se llama siempre desde un toque: el iPhone
 }
 
 /* ---------- Jota ---------- */
-const charla = [];   // solo mientras la app está abierta
+const charla = [{ t: JOTA.SALUDO }];   // solo mientras la app está abierta
 const NOMBRES = { mercado: 'Ver el mercado real', glosario: 'Ver el glosario', estafas: 'Revisar señales de estafa', futuros: 'Ir a Futuros', practicar: 'Ir a practicar', aprender: 'Ver las lecciones', clases: 'Ver las clases', 'dar-clase': 'Proponer una clase' };
 const IDEAS = ['¿Qué es una acción?', '¿Cuánto dinero necesito?', '¿Qué es un ETF?', '¿Qué son los futuros?', '¿Cómo elijo un bróker?', '¿Se puede vivir del trading?', '¿Qué es el spread?', '¿Cuánto arriesgo por operación?'];
 function jota() {
@@ -378,7 +378,7 @@ function jota() {
       if (!m.yo) { const b = document.createElement('button'); b.type = 'button'; b.className = 'oir'; b.textContent = 'Escuchar'; b.onclick = () => sonando === b ? callar() : hablar([m.t], b); d.append(b); }
       return d;
     }));
-    const libres = IDEAS.filter(i => !charla.some(m => m.t === i)).slice(0, charla.length ? 2 : 4);
+    const libres = IDEAS.filter(i => !charla.some(m => m.t === i)).slice(0, charla.length > 1 ? 2 : 4);
     $('ideas').innerHTML = libres.map(i => `<button type="button">${i}</button>`).join('');
     $('ideas').querySelectorAll('button').forEach(b => b.onclick = () => pregunta(b.textContent));
   };
