@@ -34,7 +34,7 @@ El avance vive en `localStorage`, clave `bolsa-desde-cero-v1`, y las lecciones s
 
 ## Estilo
 
-Elegancia italiana y editorial: Bodoni para títulos, Figtree para texto, burdeos, blanco y negro, líneas finas, esquinas rectas y arcos de palacio. Tono adulto y culto, sin solemnidad: quien empieza debe sentirse tratado como adulto. Sin mascotas, caras, emojis, colores chillones ni exclamaciones. No muestres lujo, autos ni dinero como promesa: el estatus aquí es saber decidir.
+Elegante pero familiar: azul suave, crema y dorado, Bodoni para títulos, Figtree para texto, esquinas suaves y cuatro casas (una por cada J) cuyas ventanas se encienden. Nada de fondos rojos: el rojo solo marca pérdidas. Tono adulto y culto, sin solemnidad: quien empieza debe sentirse tratado como adulto. Sin mascotas, caras, emojis, colores chillones ni exclamaciones. No muestres lujo, autos ni dinero como promesa: el estatus aquí es saber decidir.
 
 ## Juego
 

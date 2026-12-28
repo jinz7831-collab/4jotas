@@ -19,16 +19,18 @@ const puntos = () => hechas() * 20 + (E.juegos.precio ? 30 : 0) + (E.juegos.esta
 const MEDALLAS = [['Primer paso', 'Completa una lección', () => hechas() > 0], ['Mitad del curso', 'Completa seis lecciones', () => hechas() > 5], ['Curso completo', 'Completa todas las lecciones', () => hechas() === C.lecciones.length],
   ['Precisión', 'Acierta 25 retos', () => (E.juegos.retos || 0) >= 25], ['Sano escepticismo', 'Termina la prueba del precio', () => !!E.juegos.precio], ['Buen criterio', 'Acierta los 8 mensajes', () => E.juegos.estafa === C.mensajes.length]];
 
-const CARA = '<svg class="cara" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#3d0c18"/><circle cx="50" cy="50" r="43" fill="none" stroke="#e6a9b4" stroke-width=".8"/><path transform="translate(33.59 20)" fill="#fff" d="M32.81 0V0.58H25.12V44.59Q24.41 46.82 23.29 49.47Q22.17 52.12 20.49 54.52Q18.8 56.92 16.34 58.46Q13.88 60 10.43 60Q7.2 60 4.87 58.72Q2.53 57.43 1.26 55.4Q0 53.38 0 51.19Q0 49.41 0.71 48.15Q1.42 46.9 2.58 46.23Q3.74 45.57 5.08 45.57Q6.23 45.57 7.39 46.12Q8.55 46.67 9.34 47.81Q10.12 48.95 10.12 50.69Q10.12 52.33 9.39 53.42Q8.65 54.51 7.49 55.03Q6.32 55.55 4.97 55.52Q3.76 55.5 2.56 54.73Q1.36 53.95 0.98 52.72Q1.36 54.46 2.56 55.97Q3.77 57.47 5.64 58.39Q7.51 59.3 9.86 59.3Q12.69 59.3 14.13 57.47Q15.57 55.64 16.07 52.02Q16.57 48.39 16.57 43.05V0.58H6.57V0Z"/></svg>';
+const CARA = '<svg class="cara" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#23465f"/><circle cx="50" cy="50" r="43" fill="none" stroke="#f2c879" stroke-width=".8"/><path transform="translate(33.59 20)" fill="#fff" d="M32.81 0V0.58H25.12V44.59Q24.41 46.82 23.29 49.47Q22.17 52.12 20.49 54.52Q18.8 56.92 16.34 58.46Q13.88 60 10.43 60Q7.2 60 4.87 58.72Q2.53 57.43 1.26 55.4Q0 53.38 0 51.19Q0 49.41 0.71 48.15Q1.42 46.9 2.58 46.23Q3.74 45.57 5.08 45.57Q6.23 45.57 7.39 46.12Q8.55 46.67 9.34 47.81Q10.12 48.95 10.12 50.69Q10.12 52.33 9.39 53.42Q8.65 54.51 7.49 55.03Q6.32 55.55 4.97 55.52Q3.76 55.5 2.56 54.73Q1.36 53.95 0.98 52.72Q1.36 54.46 2.56 55.97Q3.77 57.47 5.64 58.39Q7.51 59.3 9.86 59.3Q12.69 59.3 14.13 57.47Q15.57 55.64 16.07 52.02Q16.57 48.39 16.57 43.05V0.58H6.57V0Z"/></svg>';
 
 /* ---------- Aprender ---------- */
 function dibujo() {
-  // Un palacio con un arco por lección: al completarla, se enciende.
-  const n = C.lecciones.length, van = hechas(), abajo = Math.ceil(n / 2), W = 760;
-  const piso = (desde, cuantos, y, h) => { const w = W / cuantos, a = w * .62, r = a / 2;
-    return Array.from({ length: cuantos }, (_, k) => { const x = k * w + (w - a) / 2, luz = E.hechas[desde + k], f = `M${x} ${y + h}V${y + r}a${r} ${r} 0 0 1 ${a} 0V${y + h}Z`, s = a * .2;
-      return `<path d="${f}" fill="${luz ? '#f3c98b' : '#260710'}"/><path d="M${x} ${y + h}V${y + r}a${r} ${r} 0 0 1 ${r} ${-r}a${r} ${r} 0 0 0 ${s - r} ${r}V${y + h}Z" fill="${luz ? '#ffe6bd' : '#7c3a47'}"/>`; }).join(''); };
-  return `<svg viewBox="0 0 760 292" role="img" aria-label="Un edificio con un arco por lección. Llevas ${van} de ${n} encendidos."><path d="M0 8H760V292H0Z" fill="#d9c6c0"/><path d="M0 0H760V14H0Z" fill="#f1e6e1"/><path d="M0 146H760V154H0Z" fill="#f1e6e1"/><path d="M0 154H760V158H0Z" fill="#b79c98"/><path d="M0 14H760V18H0Z" fill="#b79c98"/>${piso(abajo, n - abajo, 36, 110)}${piso(0, abajo, 176, 116)}</svg>`;
+  // Cuatro casas, una por cada J: cada lección completada enciende una ventana.
+  const n = C.lecciones.length, van = hechas(), CASA = [['#fbe9c6', '#7d8f6b', 128], ['#fffaf0', '#c98a4b', 100], ['#dfe8cf', '#4d6f8a', 138], ['#f6d9b8', '#6b7f8f', 112]];
+  let k = 0;
+  const casas = CASA.map(([muro, techo, y], i) => { const x = 20 + i * 184, total = Math.floor(n / 4) + (i < n % 4), filas = Math.ceil(total / 2), alto = Math.min(44, 150 / filas - 10);
+    const ventanas = Array.from({ length: total }, (_, j) => { const luz = E.hechas[k++], vx = x + 24 + (j % 2) * 80, vy = y + 18 + Math.floor(j / 2) * (alto + 12);
+      return `<rect x="${vx}" y="${vy}" width="40" height="${alto}" rx="4" fill="${luz ? '#ffc95c' : '#5d7a90'}" stroke="#fff" stroke-width="4"/><path d="M${vx + 20} ${vy}v${alto}" stroke="#fff" stroke-width="3"/>`; }).join('');
+    return `<path d="M${x + 116} ${y - 52}h20v44h-20z" fill="${techo}"/><path d="M${x} ${y}h168V282H${x}z" fill="${muro}"/><path d="M${x - 10} ${y + 4}L${x + 84} ${y - 62}L${x + 178} ${y + 4}z" fill="${techo}" stroke="${techo}" stroke-width="6" stroke-linejoin="round"/>${ventanas}<path d="M${x + 67} 282v-42a17 17 0 0 1 34 0v42z" fill="${techo}"/><circle cx="${x + 94}" cy="262" r="2.500" fill="#fff"/>`; }).join('');
+  return `<svg viewBox="0 0 760 292" role="img" aria-label="Cuatro casas con una ventana por lección. Llevas ${van} de ${n} encendidas."><path d="M0 282H760v10H0z" fill="#8fa57a"/>${casas}</svg>`;
 }
 function aprender() {
   const sig = C.lecciones.findIndex((_, i) => !E.hechas[i]);
